@@ -1,0 +1,41 @@
+.form-title {
+    color: #333;
+    font-size: 1.5em;
+    margin-bottom: 1em;
+    justify-content: center;
+    text-align: center;
+    border: 3px solid #ccc;
+    margin-top: 5px;
+}
+
+.water-meter,
+.electricity-meter,
+.gasmeter {
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 400px) {
+    .form-card {
+    width: 100%;
+    box-sizing: border-box;
+
+    border-radius: 14px;
+    overflow: hidden;
+
+    background-color: #ffffff;
+}
+
+    .water-meter,
+    .electricity-meter,
+    .gasmeter {
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+}
+
+.form-control {
+    width: 100%;
+    box-sizing: border-box;
+}
