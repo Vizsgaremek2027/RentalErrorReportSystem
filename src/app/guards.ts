@@ -15,3 +15,11 @@ export const adminGuard: CanActivateFn = () => {
   if (!auth.isLoggedIn()) return router.createUrlTree(['/login']);
   return auth.isAdmin() ? true : router.createUrlTree(['/user']);
 };
+
+// Csak lakónak (az admin a saját felületére kerül)
+export const residentGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (!auth.isLoggedIn()) return router.createUrlTree(['/login']);
+  return auth.isAdmin() ? router.createUrlTree(['/admin']) : true;
+};

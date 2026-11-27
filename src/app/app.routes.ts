@@ -5,8 +5,9 @@ import { LoginComponent } from './login/login.component';
 import { RegisterComponent } from './register/register.component';
 import { AdminComponent } from './admin/admin.component';
 import { UserComponent } from './user/user.component';
-import { adminGuard, authGuard } from './guards';
+import { adminGuard, residentGuard } from './guards';
 import { ApartmanmeterComponent } from './apartmanmeter/apartmanmeter.component';
+import { AdminmetersComponent } from './adminmeters/adminmeters.component';
 
 export const routes: Routes = [
     { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -14,7 +15,8 @@ export const routes: Routes = [
     { path: 'about', component: AboutComponent },
     { path: 'login', component: LoginComponent },
     { path: 'register', component: RegisterComponent },
-    { path: 'user', component: UserComponent, canActivate: [authGuard] },
+    { path: 'user', component: UserComponent, canActivate: [residentGuard] },
     { path: 'admin', component: AdminComponent, canActivate: [adminGuard] },
-    { path: 'apartmanmeter', component: ApartmanmeterComponent, canActivate: [authGuard] },
+    { path: 'adminmeters', component: AdminmetersComponent, canActivate: [adminGuard] },
+    { path: 'apartmanmeter', component: ApartmanmeterComponent, canActivate: [residentGuard] },
 ];

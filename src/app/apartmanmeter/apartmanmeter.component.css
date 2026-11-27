@@ -1,41 +1,49 @@
-.form-title {
-    color: #333;
-    font-size: 1.5em;
-    margin-bottom: 1em;
-    justify-content: center;
-    text-align: center;
-    border: 3px solid #ccc;
-    margin-top: 5px;
+.field-error {
+  margin: 4px 0 0;
+  color: #8a0019;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
-.water-meter,
-.electricity-meter,
-.gasmeter {
-    width: 100%;
-    padding: 20px;
-    box-sizing: border-box;
+.success {
+  margin: 8px 0 0;
+  color: #0b5d1e;
+  font-weight: 600;
 }
 
-@media (max-width: 400px) {
-    .form-card {
-    width: 100%;
-    box-sizing: border-box;
-
-    border-radius: 14px;
-    overflow: hidden;
-
-    background-color: #ffffff;
+.send-all {
+  width: 100%;
+  margin-bottom: 8px;
 }
 
-    .water-meter,
-    .electricity-meter,
-    .gasmeter {
-        padding: 15px;
-        margin-bottom: 15px;
-    }
+.readings {
+  padding: 0;
+  list-style: none;
 }
 
-.form-control {
-    width: 100%;
-    box-sizing: border-box;
+.readings li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #ffffff;
 }
+
+.values {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.badge {
+  padding: 2px 12px;
+  background: #124ae4;
+  color: #ffffff;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.badge.ok { background: #0b5d1e; }
+.badge.no { background: #8a0019; }
+
+.empty { justify-content: center; }

@@ -1,0 +1,39 @@
+<section class="panel">
+  <h1>Mérőóra-bejelentések</h1>
+  <p>Itt látod a lakók leolvasásait, és elfogadhatod vagy elutasíthatod őket.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Lakó</th>
+          <th>Dátum</th>
+          <th>Víz</th>
+          <th>Villany</th>
+          <th>Gáz</th>
+          <th>Státusz</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of meterService.readings(); track r.id) {
+          <tr>
+            <td>{{ r.name }}</td>
+            <td>{{ r.date }}</td>
+            <td>{{ r.cubicMeter }} m³<br />{{ r.litreMeter }} l</td>
+            <td>{{ r.electricity }} kWh</td>
+            <td>{{ r.gas }} m³</td>
+            <td>
+              <span class="badge" [class.ok]="r.status === 'Elfogadva'" [class.no]="r.status === 'Elutasítva'">{{ r.status }}</span>
+              <div class="actions">
+                <button type="button" class="act accept" (click)="setStatus(r.id, 'Elfogadva')">Elfogadás</button>
+                <button type="button" class="act reject" (click)="setStatus(r.id, 'Elutasítva')">Elutasítás</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="empty">Még nem érkezett mérőóra-bejelentés.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

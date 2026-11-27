@@ -1,0 +1,60 @@
+.panel {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 28px;
+  background: #b0bcff;
+  border: 2px solid rgb(234, 235, 241);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(4, 11, 54, 0.3);
+  color: #040b36;
+}
+
+h1 { margin: 0 0 8px; }
+
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; }
+
+th, td {
+  padding: 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th { border-bottom: 1px solid #ffffff; }
+tbody tr { border-bottom: 1px solid #ffffff; }
+
+.empty { text-align: center; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 12px;
+  background: #124ae4;
+  color: #ffffff;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.badge.ok { background: #0b5d1e; }
+.badge.no { background: #8a0019; }
+
+.actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.act {
+  padding: 6px 12px;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.accept { background: #0b5d1e; }
+.reject { background: #8a0019; }
+.act:hover { background: #040b36; }
