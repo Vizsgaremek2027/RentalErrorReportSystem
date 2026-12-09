@@ -1,10 +1,11 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../auth.service';
-import { MeterService } from '../meter.service';
+import { METER_LABELS, MeterService, MeterType } from '../meter.service';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, NgTemplateOutlet],
   selector: 'app-apartmanmeter',
   styleUrl: './apartmanmeter.component.css',
   templateUrl: './apartmanmeter.component.html',
@@ -14,7 +15,13 @@ export class ApartmanmeterComponent {
   auth = inject(AuthService);
   meterService = inject(MeterService);
 
-  sent = signal(false);
+  readonly labels = METER_LABELS;
+
+  // Képbeállítások
+  readonly allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  readonly accept = 'image/jpeg,image/png,image/webp';
+  readonly maxImages = 5;
+  readonly maxSizeMb = 5;
 
   waterMeterForm = this.builder.group({
     cubicMeter: ['', [Validators.required, Validators.pattern(/^\d+([.,]\d{1,2})?$/)]],
@@ -29,40 +36,144 @@ export class ApartmanmeterComponent {
     gasMeter: ['', [Validators.required, Validators.pattern(/^\d+([.,]\d{1,2})?$/)]],
   });
 
+  photos = signal<Record<MeterType, string[]>>({ water: [], electricity: [], gas: [] });
+  errors = signal<Record<MeterType, string>>({ water: '', electricity: '', gas: '' });
+  sentType = signal<MeterType | null>(null);
+
   myReadings() {
     const email = this.auth.user()?.email;
     return this.meterService.readings().filter(r => r.email === email);
   }
 
-  submit() {
-    this.sent.set(false);
+  photosFor(type: MeterType): string[] {
+    return this.photos()[type];
+  }
 
-    if (
-      this.waterMeterForm.invalid ||
-      this.electricityMeterForm.invalid ||
-      this.gasMeterForm.invalid
-    ) {
+  errorFor(type: MeterType): string {
+    return this.errors()[type];
+  }
+
+  // ===== Beküldés (mindegyik óra külön) =====
+  submitWater() {
+    if (this.waterMeterForm.invalid) {
       this.waterMeterForm.markAllAsTouched();
+      return;
+    }
+    const v = this.waterMeterForm.value;
+    this.send('water', `${v.cubicMeter} m³ ${v.litreMeter} l`, () => this.waterMeterForm.reset());
+  }
+
+  submitElectricity() {
+    if (this.electricityMeterForm.invalid) {
       this.electricityMeterForm.markAllAsTouched();
+      return;
+    }
+    const v = this.electricityMeterForm.value;
+    this.send('electricity', `${v.electricityMeter} kWh`, () => this.electricityMeterForm.reset());
+  }
+
+  submitGas() {
+    if (this.gasMeterForm.invalid) {
       this.gasMeterForm.markAllAsTouched();
       return;
     }
+    const v = this.gasMeterForm.value;
+    this.send('gas', `${v.gasMeter} m³`, () => this.gasMeterForm.reset());
+  }
 
+  private send(type: MeterType, value: string, reset: () => void) {
     const user = this.auth.user();
     if (!user) return;
 
-    this.meterService.add({
+    const ok = this.meterService.add({
       email: user.email,
       name: user.name,
-      cubicMeter: String(this.waterMeterForm.value.cubicMeter ?? ''),
-      litreMeter: String(this.waterMeterForm.value.litreMeter ?? ''),
-      electricity: String(this.electricityMeterForm.value.electricityMeter ?? ''),
-      gas: String(this.gasMeterForm.value.gasMeter ?? ''),
+      type,
+      value,
+      images: this.photos()[type],
     });
 
-    this.waterMeterForm.reset();
-    this.electricityMeterForm.reset();
-    this.gasMeterForm.reset();
-    this.sent.set(true);
+    if (!ok) {
+      this.setError(type, 'A leolvasás nem fért el a böngésző tárolójában. Csatolj kevesebb vagy kisebb képet.');
+      return;
+    }
+
+    reset();
+    this.setPhotos(type, []);
+    this.setError(type, '');
+    this.sentType.set(type);
+  }
+
+  // ===== Képek =====
+  async onFiles(type: MeterType, event: Event) {
+    const input = event.target as HTMLInputElement;
+    const files = input.files ? Array.from(input.files) : [];
+    input.value = '';
+
+    this.sentType.set(null);
+    this.setError(type, '');
+    if (!files.length) return;
+
+    const messages: string[] = [];
+    const current = this.photos()[type];
+
+    const valid = files.filter(f => {
+      if (!this.allowedTypes.includes(f.type)) {
+        messages.push(`${f.name}: nem támogatott formátum (csak JPG, PNG, WEBP).`);
+        return false;
+      }
+      if (f.size > this.maxSizeMb * 1024 * 1024) {
+        messages.push(`${f.name}: túl nagy (legfeljebb ${this.maxSizeMb} MB).`);
+        return false;
+      }
+      return true;
+    });
+
+    const room = Math.max(this.maxImages - current.length, 0);
+    if (valid.length > room) {
+      messages.push(`Óránként legfeljebb ${this.maxImages} képet csatolhatsz.`);
+    }
+
+    try {
+      const urls = await Promise.all(valid.slice(0, room).map(f => this.resizeImage(f)));
+      this.setPhotos(type, [...current, ...urls]);
+    } catch {
+      messages.push('Nem sikerült beolvasni a képet.');
+    }
+
+    this.setError(type, messages.join(' '));
+  }
+
+  removePhoto(type: MeterType, index: number) {
+    this.setPhotos(type, this.photos()[type].filter((_, i) => i !== index));
+  }
+
+  private setPhotos(type: MeterType, list: string[]) {
+    this.photos.update(p => ({ ...p, [type]: list }));
+  }
+
+  private setError(type: MeterType, message: string) {
+    this.errors.update(e => ({ ...e, [type]: message }));
+  }
+
+  private resizeImage(file: File, maxSize = 800): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(reader.error);
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Hibás kép'));
+        img.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.7));
+        };
+        img.src = reader.result as string;
+      };
+      reader.readAsDataURL(file);
+    });
   }
 }

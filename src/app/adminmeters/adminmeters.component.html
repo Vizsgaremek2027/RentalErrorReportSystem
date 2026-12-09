@@ -1,6 +1,9 @@
 <section class="panel">
   <h1>Mérőóra-bejelentések</h1>
-  <p>Itt látod a lakók leolvasásait, és elfogadhatod vagy elutasíthatod őket.</p>
+  <p>
+    Itt látod a lakókat. A Megjelenítés gombbal megnyithatod egy lakó előzményeit, ahol elfogadhatod vagy
+    elutasíthatod a leolvasásait.
+  </p>
 
   <div class="table-wrap">
     <table>
@@ -8,32 +11,117 @@
         <tr>
           <th>Lakó</th>
           <th>Dátum</th>
-          <th>Víz</th>
-          <th>Villany</th>
-          <th>Gáz</th>
-          <th>Státusz</th>
+          <th>Döntés</th>
+          <th>Előzmények</th>
         </tr>
       </thead>
       <tbody>
-        @for (r of meterService.readings(); track r.id) {
+        @for (g of residents(); track g.email) {
           <tr>
-            <td>{{ r.name }}</td>
-            <td>{{ r.date }}</td>
-            <td>{{ r.cubicMeter }} m³<br />{{ r.litreMeter }} l</td>
-            <td>{{ r.electricity }} kWh</td>
-            <td>{{ r.gas }} m³</td>
             <td>
-              <span class="badge" [class.ok]="r.status === 'Elfogadva'" [class.no]="r.status === 'Elutasítva'">{{ r.status }}</span>
-              <div class="actions">
-                <button type="button" class="act accept" (click)="setStatus(r.id, 'Elfogadva')">Elfogadás</button>
-                <button type="button" class="act reject" (click)="setStatus(r.id, 'Elutasítva')">Elutasítás</button>
+              <strong class="name">{{ g.name }}</strong>
+              <span class="email">{{ g.email }}</span>
+            </td>
+            <td>{{ g.latestDate }}</td>
+            <td>
+              <div class="badges">
+                @if (g.pending) {
+                  <span class="badge">{{ g.pending }} függőben</span>
+                }
+                @if (g.accepted) {
+                  <span class="badge ok">{{ g.accepted }} elfogadva</span>
+                }
+                @if (g.rejected) {
+                  <span class="badge no">{{ g.rejected }} elutasítva</span>
+                }
               </div>
+            </td>
+            <td>
+              <button type="button" class="view-btn" (click)="openResident(g.email)">Megjelenítés</button>
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="6" class="empty">Még nem érkezett mérőóra-bejelentés.</td></tr>
+          <tr><td colspan="4" class="empty">Még nem érkezett mérőóra-bejelentés.</td></tr>
         }
       </tbody>
     </table>
   </div>
+
+  @if (selected(); as g) {
+    <div class="modal" (click)="closeResident()" role="dialog" aria-modal="true" [attr.aria-label]="'Előzmények: ' + g.name">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+          <div>
+            <h2>{{ g.name }}</h2>
+            <span class="email">{{ g.email }}</span>
+          </div>
+          <button type="button" class="lb-btn close" (click)="closeResident()">Bezárás</button>
+        </div>
+
+        <ul class="history">
+          @for (r of g.readings; track r.id) {
+            <li class="item">
+              <div class="item-top">
+                <div>
+                  <strong>{{ labels[r.type] }}: {{ r.value }}</strong>
+                  <span class="meta">{{ r.date }}</span>
+                </div>
+                <span class="badge" [class.ok]="r.status === 'Elfogadva'" [class.no]="r.status === 'Elutasítva'">{{ r.status }}</span>
+              </div>
+
+              @if (r.images.length) {
+                <div class="thumbs">
+                  @for (src of r.images; track $index) {
+                    <button type="button" class="thumb" aria-label="Kép nagyítása" (click)="openViewer(r.images, $index)">
+                      <img [src]="src" alt="Csatolt kép" />
+                    </button>
+                  }
+                </div>
+              }
+
+              @if (r.status === 'Beküldve') {
+                <input
+                  type="text"
+                  class="msg-input"
+                  maxlength="200"
+                  placeholder="Üzenet a lakónak"
+                  [attr.aria-label]="'Üzenet a lakónak: ' + labels[r.type]"
+                  [value]="draftFor(r)"
+                  (input)="setDraft(r.id, $event)"
+                />
+                <div class="actions">
+                  <button type="button" class="act accept" [disabled]="!canDecide(r)" (click)="decide(r, 'Elfogadva')">Elfogadás</button>
+                  <button type="button" class="act reject" [disabled]="!canDecide(r)" (click)="decide(r, 'Elutasítva')">Elutasítás</button>
+                </div>
+                @if (!canDecide(r)) {
+                  <p class="hint">Az elbíráláshoz írj üzenetet a lakónak.</p>
+                }
+              } @else {
+                <p class="locked"><strong>Elbírálva.</strong> A döntés már nem módosítható.</p>
+                @if (r.adminMessage) {
+                  <p class="admin-msg"><strong>Üzenet a lakónak:</strong> {{ r.adminMessage }}</p>
+                }
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+
+  @if (viewer(); as v) {
+    <div class="lightbox" (click)="closeViewer()" role="dialog" aria-modal="true" aria-label="Kép megtekintése">
+      <div class="lightbox-content" (click)="$event.stopPropagation()">
+        <img [src]="v.images[v.index]" alt="Csatolt kép" />
+        <div class="lightbox-bar">
+          @if (v.images.length > 1) {
+            <button type="button" class="lb-btn" (click)="prev()">‹ Előző</button>
+            <span>{{ v.index + 1 }} / {{ v.images.length }}</span>
+            <button type="button" class="lb-btn" (click)="next()">Következő ›</button>
+          }
+          <button type="button" class="lb-btn close" (click)="closeViewer()">Bezárás</button>
+        </div>
+      </div>
+    </div>
+  }
 </section>

@@ -1,3 +1,211 @@
+.meter-panel {
+  max-width: 900px;
+  margin: 24px auto;
+  padding: 32px;
+  background: linear-gradient(135deg, #b6c0ff 0%, #8f9bfb 100%);
+  border: 2px solid rgb(234, 235, 241);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(4, 11, 54, 0.3);
+  color: #040b36;
+}
+
+/* ===== Cím ===== */
+
+.meter-title {
+  margin: 0 0 10px;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.meter-title.small {
+  margin-bottom: 16px;
+  font-size: 1.5rem;
+  text-align: left;
+}
+
+.meter-lead {
+  max-width: 60ch;
+  margin: 0 auto 24px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ===== Mérőóra szakaszok ===== */
+
+.meter-section {
+  padding: 22px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+.meter-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.meter-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: #ffffff;
+  color: #124ae4;
+  border-radius: 50%;
+}
+
+.meter-sub {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.form-control {
+  padding: 10px;
+  background: #ffffff;
+  color: #040b36;
+  border: 2px solid #ffffff;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.form-control:focus {
+  outline: 3px solid #124ae4;
+  outline-offset: 1px;
+}
+
+/* ===== Képek ===== */
+
+.photo-box {
+  margin-top: 10px;
+}
+
+.file-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.file-hidden {
+  display: none;
+}
+
+.pick-btn {
+  padding: 8px 14px;
+  background: #ffffff;
+  color: #124ae4;
+  border: 2px solid #124ae4;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.pick-btn:hover {
+  background: #124ae4;
+  color: #ffffff;
+}
+
+.file-name {
+  font-size: 0.95rem;
+}
+
+.hint {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+}
+
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.thumbs figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.thumbs img {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(4, 11, 54, 0.25);
+}
+
+.thumbs.small {
+  gap: 6px;
+  margin: 8px 0 0;
+}
+
+.thumbs.small img {
+  width: 48px;
+  height: 48px;
+}
+
+.remove-btn {
+  padding: 4px 12px;
+  background: #8a0019;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.remove-btn:hover {
+  background: #040b36;
+}
+
+/* ===== Gombok és üzenetek ===== */
+
+.send-btn {
+  align-self: flex-start;
+  margin-top: 14px;
+  padding: 10px 20px;
+  background: #124ae4;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.send-btn:hover {
+  background: #040b36;
+  transform: translateY(-2px);
+}
+
 .field-error {
   margin: 4px 0 0;
   color: #8a0019;
@@ -11,12 +219,10 @@
   font-weight: 600;
 }
 
-.send-all {
-  width: 100%;
-  margin-bottom: 8px;
-}
+/* ===== Korábbi leolvasások ===== */
 
 .readings {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -24,15 +230,25 @@
 .readings li {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  padding: 10px 0;
+  padding: 12px 0;
   border-bottom: 1px solid #ffffff;
 }
 
 .values {
   display: block;
   font-size: 0.9rem;
+}
+
+.admin-msg {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  background: #ffffff;
+  border-left: 4px solid #124ae4;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.95rem;
+  color: #040b36;
 }
 
 .badge {
@@ -46,4 +262,10 @@
 .badge.ok { background: #0b5d1e; }
 .badge.no { background: #8a0019; }
 
-.empty { justify-content: center; }
+.empty {
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .send-btn { transition: none; }
+}

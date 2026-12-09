@@ -26,26 +26,162 @@ tbody tr { border-bottom: 1px solid #ffffff; }
 
 .empty { text-align: center; }
 
+.name { display: block; }
+
+.email {
+  display: block;
+  font-size: 0.9rem;
+  color: #2a3270;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .badge {
   display: inline-block;
   padding: 2px 12px;
   background: #124ae4;
   color: #ffffff;
   border-radius: 20px;
+  font-size: 0.85rem;
   white-space: nowrap;
 }
 
 .badge.ok { background: #0b5d1e; }
 .badge.no { background: #8a0019; }
 
+.view-btn {
+  padding: 6px 14px;
+  background: #124ae4;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.view-btn:hover { background: #040b36; }
+
+/* ===== Lakó előzményei (felugró ablak) ===== */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(60, 60, 60, 0.75);
+  z-index: 900;
+  cursor: pointer;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 760px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+  background: #b0bcff;
+  border: 2px solid rgb(234, 235, 241);
+  border-radius: 14px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  color: #040b36;
+  cursor: default;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-head h2 { margin: 0; }
+
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item {
+  padding: 14px;
+  background: #ffffff;
+  border-radius: 10px;
+}
+
+.item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.meta {
+  display: block;
+  font-size: 0.9rem;
+  color: #2a3270;
+}
+
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.thumb {
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: zoom-in;
+}
+
+.thumb img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border: 2px solid #b0bcff;
+  border-radius: 6px;
+}
+
+.msg-input {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 2px solid #b0bcff;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  background: #ffffff;
+  color: #040b36;
+}
+
+.msg-input:focus {
+  outline: 3px solid #124ae4;
+  outline-offset: 1px;
+}
+
 .actions {
   display: flex;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .act {
-  padding: 6px 12px;
+  padding: 6px 14px;
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -57,4 +193,85 @@ tbody tr { border-bottom: 1px solid #ffffff; }
 
 .accept { background: #0b5d1e; }
 .reject { background: #8a0019; }
-.act:hover { background: #040b36; }
+.act:hover:not(:disabled) { background: #040b36; }
+
+.act:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hint {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: #2a3270;
+}
+
+.locked {
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+}
+
+.admin-msg {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  background: #eef0ff;
+  border-left: 4px solid #124ae4;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.95rem;
+}
+
+/* ===== Kép nagyítása ===== */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(60, 60, 60, 0.8);
+  z-index: 1000;
+  cursor: pointer;
+}
+
+.lightbox-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  cursor: default;
+}
+
+.lightbox-content img {
+  max-width: 90vw;
+  max-height: 78vh;
+  object-fit: contain;
+  border: 3px solid #ffffff;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.lb-btn {
+  padding: 8px 16px;
+  background: #124ae4;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.lb-btn:hover { background: #040b36; }
+.lb-btn.close { background: #8a0019; }
+.lb-btn.close:hover { background: #040b36; }
