@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '../auth.service';
-import { ReportService } from '../report.service';
+import { AuthService } from '../service/auth.service';
+import { ReportService } from '../service/report.service';
 
 @Component({
   selector: 'app-user',

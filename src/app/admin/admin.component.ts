@@ -1,5 +1,5 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
-import { ReportService, Status } from '../report.service';
+import { ReportService, Status } from '../service/report.service';
 
 @Component({
   selector: 'app-admin',

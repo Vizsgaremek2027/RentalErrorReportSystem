@@ -1,8 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '../auth.service';
-import { METER_LABELS, MeterService, MeterType } from '../meter.service';
+import { AuthService } from '../service/auth.service';
+import { METER_LABELS, MeterService, MeterType } from '../service/meter.service';
 
 @Component({
   imports: [ReactiveFormsModule, NgTemplateOutlet],

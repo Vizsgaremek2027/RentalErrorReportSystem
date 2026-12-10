@@ -7,7 +7,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../auth.service';
+import { AuthService } from '../service/auth.service';
 import Swal from 'sweetalert2';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {

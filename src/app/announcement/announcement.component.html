@@ -1,0 +1,46 @@
+<section class="panel">
+  <h1>Közlemények</h1>
+
+  @if (auth.isAdmin()) {
+    <p class="lead">Itt írhatsz közleményt, amelyet minden lakó láthat. A lakók csak olvasni tudják.</p>
+
+    <form [formGroup]="form" (ngSubmit)="publish()" novalidate class="new-form">
+      <label for="title">Cím</label>
+      <input id="title" type="text" formControlName="title" maxlength="100" />
+      @if (form.controls.title.touched && form.controls.title.invalid) {
+        <p class="field-error" role="alert">Adj meg egy címet.</p>
+      }
+
+      <label for="text">Közlemény szövege</label>
+      <textarea id="text" rows="5" formControlName="text" maxlength="2000"></textarea>
+      @if (form.controls.text.touched && form.controls.text.invalid) {
+        <p class="field-error" role="alert">Írj legalább 5 karaktert.</p>
+      }
+
+      <button type="submit" class="btn">Közzététel</button>
+
+      @if (published()) {
+        <p class="success" role="status">A közleményt közzétettük.</p>
+      }
+      @if (error()) {
+        <p class="field-error" role="alert">{{ error() }}</p>
+      }
+    </form>
+  } @else {
+    <p class="lead">Itt olvashatod a közös képviselő közleményeit.</p>
+  }
+
+  <h2>Közzétett közlemények</h2>
+
+  <ul class="list">
+    @for (a of service.items(); track a.id) {
+      <li class="item">
+        <h3>{{ a.title }}</h3>
+        <span class="meta">{{ a.date }} · {{ a.author }}</span>
+        <p class="body">{{ a.text }}</p>
+      </li>
+    } @empty {
+      <li class="empty">Még nincs közzétett közlemény.</li>
+    }
+  </ul>
+</section>

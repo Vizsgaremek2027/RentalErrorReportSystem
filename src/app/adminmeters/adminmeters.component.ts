@@ -1,5 +1,5 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
-import { METER_LABELS, MeterReading, MeterService, MeterStatus } from '../meter.service';
+import { METER_LABELS, MeterReading, MeterService, MeterStatus } from '../service/meter.service';
 
 interface Resident {
   email: string;
