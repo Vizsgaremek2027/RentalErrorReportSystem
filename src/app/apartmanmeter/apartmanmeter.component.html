@@ -1,12 +1,12 @@
 <section class="meter-panel">
   <h1 class="meter-title">Mérőórák</h1>
   <p class="meter-lead">
-    Add meg a mérőórák aktuális állását. Bármelyik órát külön is beküldheted.
+    Add meg a mérőórák aktuális állását, és csatolj képet az órákról. Bármelyik órát külön is beküldheted.
   </p>
 
   <ng-template #photoBox let-type="type">
     <div class="photo-box">
-      <label class="form-label">Képek csatolása (nem kötelező)</label>
+      <label class="form-label">Képek csatolása (kötelező)</label>
       <div class="file-picker">
         <input
           #fileInput
@@ -28,7 +28,7 @@
         </span>
       </div>
       <p class="hint">
-        Engedélyezett formátumok: JPG, PNG, WEBP. Legfeljebb {{ maxImages }} kép, egyenként max. {{ maxSizeMb }} MB.
+        Legalább 1 kép kötelező. Engedélyezett formátumok: JPG, PNG, WEBP. Legfeljebb {{ maxImages }} kép, egyenként max. {{ maxSizeMb }} MB.
       </p>
 
       @if (photosFor(type).length) {
@@ -57,19 +57,23 @@
       </span>
       Vízóra
     </h2>
-    <p class="meter-sub">Add meg a vízóra aktuális állását.</p>
+    <p class="meter-sub">Add meg a vízóra aktuális állását köbméterben, a liter automatikusan kiszámolódik.</p>
     <form [formGroup]="waterMeterForm" (ngSubmit)="submitWater()" novalidate>
       <label for="cubicMeter" class="form-label">Köbméter (m³):</label>
       <input type="number" step="any" id="cubicMeter" formControlName="cubicMeter" class="form-control" />
       @if (waterMeterForm.controls.cubicMeter.touched && waterMeterForm.controls.cubicMeter.invalid) {
-        <p class="field-error" role="alert">Adj meg egy számot (legfeljebb 2 tizedesjeggyel).</p>
+        <p class="field-error" role="alert">Adj meg egy számot (legfeljebb 3 tizedesjeggyel).</p>
       }
 
-      <label for="litreMeter" class="form-label">Liter (l):</label>
-      <input type="number" step="any" id="litreMeter" formControlName="litreMeter" class="form-control" />
-      @if (waterMeterForm.controls.litreMeter.touched && waterMeterForm.controls.litreMeter.invalid) {
-        <p class="field-error" role="alert">Adj meg egy számot (legfeljebb 2 tizedesjeggyel).</p>
-      }
+      <label for="litreMeter" class="form-label">Liter (l), automatikusan számolva:</label>
+      <input
+        type="text"
+        id="litreMeter"
+        class="form-control"
+        [value]="litres()"
+        placeholder="A köbméterből számolódik"
+        readonly
+      />
 
       <ng-container *ngTemplateOutlet="photoBox; context: { type: 'water' }" />
 

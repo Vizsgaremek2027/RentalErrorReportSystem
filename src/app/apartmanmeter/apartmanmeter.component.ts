@@ -22,10 +22,11 @@ export class ApartmanmeterComponent {
   readonly accept = 'image/jpeg,image/png,image/webp';
   readonly maxImages = 5;
   readonly maxSizeMb = 5;
+  readonly photoRequiredMessage = 'A kép csatolása kötelező: csatolj legalább egy képet a mérőóráról.';
 
+  // Vízóra: csak a köbmétert kell megadni, a liter automatikusan számolódik
   waterMeterForm = this.builder.group({
-    cubicMeter: ['', [Validators.required, Validators.pattern(/^\d+([.,]\d{1,2})?$/)]],
-    litreMeter: ['', [Validators.required, Validators.pattern(/^\d+([.,]\d{1,2})?$/)]],
+    cubicMeter: ['', [Validators.required, Validators.pattern(/^\d+([.,]\d{1,3})?$/)]],
   });
 
   electricityMeterForm = this.builder.group({
@@ -53,32 +54,51 @@ export class ApartmanmeterComponent {
     return this.errors()[type];
   }
 
-  // ===== Beküldés (mindegyik óra külön) =====
+  // 1 m³ = 1000 liter
+  litres(): string {
+    const raw = this.waterMeterForm.controls.cubicMeter.value;
+    if (raw === null || raw === '') return '';
+    const n = Number(String(raw).replace(',', '.'));
+    return Number.isFinite(n) ? String(Math.round(n * 1000)) : '';
+  }
+
+  // ===== Beküldés (mindegyik óra külön, kép kötelező) =====
   submitWater() {
-    if (this.waterMeterForm.invalid) {
-      this.waterMeterForm.markAllAsTouched();
-      return;
-    }
-    const v = this.waterMeterForm.value;
-    this.send('water', `${v.cubicMeter} m³ ${v.litreMeter} l`, () => this.waterMeterForm.reset());
+    const formOk = this.waterMeterForm.valid;
+    const photoOk = this.requirePhoto('water');
+    if (!formOk) this.waterMeterForm.markAllAsTouched();
+    if (!formOk || !photoOk) return;
+
+    const cubic = String(this.waterMeterForm.value.cubicMeter);
+    this.send('water', `${cubic} m³ (${this.litres()} l)`, () => this.waterMeterForm.reset());
   }
 
   submitElectricity() {
-    if (this.electricityMeterForm.invalid) {
-      this.electricityMeterForm.markAllAsTouched();
-      return;
-    }
+    const formOk = this.electricityMeterForm.valid;
+    const photoOk = this.requirePhoto('electricity');
+    if (!formOk) this.electricityMeterForm.markAllAsTouched();
+    if (!formOk || !photoOk) return;
+
     const v = this.electricityMeterForm.value;
     this.send('electricity', `${v.electricityMeter} kWh`, () => this.electricityMeterForm.reset());
   }
 
   submitGas() {
-    if (this.gasMeterForm.invalid) {
-      this.gasMeterForm.markAllAsTouched();
-      return;
-    }
+    const formOk = this.gasMeterForm.valid;
+    const photoOk = this.requirePhoto('gas');
+    if (!formOk) this.gasMeterForm.markAllAsTouched();
+    if (!formOk || !photoOk) return;
+
     const v = this.gasMeterForm.value;
     this.send('gas', `${v.gasMeter} m³`, () => this.gasMeterForm.reset());
+  }
+
+  private requirePhoto(type: MeterType): boolean {
+    if (this.photos()[type].length === 0) {
+      this.setError(type, this.photoRequiredMessage);
+      return false;
+    }
+    return true;
   }
 
   private send(type: MeterType, value: string, reset: () => void) {

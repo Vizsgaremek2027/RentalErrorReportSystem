@@ -269,3 +269,10 @@ form {
 @media (prefers-reduced-motion: reduce) {
   .send-btn { transition: none; }
 }
+
+.form-control[readonly] {
+  background: #eef0ff;
+  color: #2a3270;
+  border-color: #eef0ff;
+  cursor: not-allowed;
+}
