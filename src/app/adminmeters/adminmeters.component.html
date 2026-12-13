@@ -48,14 +48,20 @@
   </div>
 
   @if (selected(); as g) {
-    <div class="modal" (click)="closeResident()" role="dialog" aria-modal="true" [attr.aria-label]="'Előzmények: ' + g.name">
+    <div class="modal" 
+    (click)="closeResident()" 
+    role="dialog" 
+    aria-modal="true" 
+    [attr.aria-label]="'Előzmények: ' + g.name">
       <div class="modal-card" (click)="$event.stopPropagation()">
         <div class="modal-head">
           <div>
             <h2>{{ g.name }}</h2>
             <span class="email">{{ g.email }}</span>
           </div>
-          <button type="button" class="lb-btn close" (click)="closeResident()">Bezárás</button>
+          <button type="button" 
+          class="lb-btn close" 
+          (click)="closeResident()">Bezárás</button>
         </div>
 
         <ul class="history">
@@ -66,13 +72,17 @@
                   <strong>{{ labels[r.type] }}: {{ r.value }}</strong>
                   <span class="meta">{{ r.date }}</span>
                 </div>
-                <span class="badge" [class.ok]="r.status === 'Elfogadva'" [class.no]="r.status === 'Elutasítva'">{{ r.status }}</span>
+                <span class="badge" 
+                [class.ok]="r.status === 'Elfogadva'" 
+                [class.no]="r.status === 'Elutasítva'">{{ r.status }}</span>
               </div>
-
               @if (r.images.length) {
                 <div class="thumbs">
                   @for (src of r.images; track $index) {
-                    <button type="button" class="thumb" aria-label="Kép nagyítása" (click)="openViewer(r.images, $index)">
+                    <button type="button" 
+                    class="thumb" 
+                    aria-label="Kép nagyítása" 
+                    (click)="openViewer(r.images, $index)">
                       <img [src]="src" alt="Csatolt kép" />
                     </button>
                   }
@@ -90,8 +100,14 @@
                   (input)="setDraft(r.id, $event)"
                 />
                 <div class="actions">
-                  <button type="button" class="act accept" [disabled]="!canDecide(r)" (click)="decide(r, 'Elfogadva')">Elfogadás</button>
-                  <button type="button" class="act reject" [disabled]="!canDecide(r)" (click)="decide(r, 'Elutasítva')">Elutasítás</button>
+                  <button type="button" 
+                  class="act accept" 
+                  [disabled]="!canDecide(r)" 
+                  (click)="showAlert(r, 'Elfogadva')">Elfogadás</button>
+                  <button type="button" 
+                  class="act reject" 
+                  [disabled]="!canDecide(r)" 
+                  (click)="showAlert(r, 'Elutasítva')">Elutasítás</button>
                 </div>
                 @if (!canDecide(r)) {
                   <p class="hint">Az elbíráláshoz írj üzenetet a lakónak.</p>

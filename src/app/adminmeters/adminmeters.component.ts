@@ -1,5 +1,6 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { METER_LABELS, MeterReading, MeterService, MeterStatus } from '../service/meter.service';
+import Swal from 'sweetalert2';
 
 interface Resident {
   email: string;
@@ -81,11 +82,37 @@ export class AdminmetersComponent {
 
   protected decide(r: MeterReading, status: MeterStatus): void {
     if (!this.canDecide(r)) return;
-    const ok = this.meterService.setStatus(r.id, status, this.draftFor(r));
+
+    const ok = this.meterService.setStatus(
+      r.id,
+      status,
+      this.draftFor(r)
+    );
+
     if (ok) {
       this.drafts.update(d => {
         const { [r.id]: _removed, ...rest } = d;
         return rest;
+      });
+
+      Swal.fire({
+        title: status === 'Elfogadva'
+          ? 'Sikeres elfogadás!'
+          : 'Sikeres elutasítás!',
+
+        text: status === 'Elfogadva'
+          ? 'A leolvasás sikeresen elfogadva.'
+          : 'A leolvasás sikeresen elutasítva.',
+
+        icon: 'success',
+        confirmButtonText: 'Rendben'
+      });
+    } else {
+      Swal.fire({
+        title: 'Hiba történt!',
+        text: 'A leolvasás státuszát nem sikerült módosítani.',
+        icon: 'error',
+        confirmButtonText: 'Rendben'
       });
     }
   }
@@ -112,5 +139,30 @@ export class AdminmetersComponent {
   onEscape(): void {
     if (this.viewer()) this.closeViewer();
     else this.closeResident();
+  }
+
+  protected showAlert(r: MeterReading, status: MeterStatus): void {
+    if (!this.canDecide(r)) return;
+
+    Swal.fire({
+      title: status === 'Elfogadva'
+        ? 'Biztosan elfogadod ezt a leolvasást?'
+        : 'Biztosan elutasítod ezt a leolvasást?',
+
+      text: 'Később nem lesz lehetőség a módosításra.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Elfogadom',
+      cancelButtonText: 'Elutasítom',
+      confirmButtonColor: status === 'Elfogadva'
+        ? '#067c20'
+        : '#db1d1d',
+      cancelButtonColor: '#6c757da4'
+
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.decide(r, status);
+      }
+    });
   }
 }
