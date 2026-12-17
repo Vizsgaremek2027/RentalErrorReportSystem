@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-export type Status = 'Beküldve' | 'Folyamatban' | 'Megoldva';
+export type Status = 'Beküldött' | 'Folyamatban' | 'Megoldva';
 
 export interface Report {
   id: number;
@@ -16,7 +16,7 @@ const STORAGE_KEY = 'rers_reports';
 @Injectable({ providedIn: 'root' })
 export class ReportService {
   readonly categories = ['Vízvezeték', 'Villany', 'Fűtés', 'Lift', 'Közös terület', 'Egyéb'];
-  readonly statuses: Status[] = ['Beküldve', 'Folyamatban', 'Megoldva'];
+  readonly statuses: Status[] = ['Beküldött', 'Folyamatban', 'Megoldva'];
 
   private readonly _reports = signal<Report[]>(this.load());
   readonly reports = this._reports.asReadonly();
@@ -24,7 +24,7 @@ export class ReportService {
   add(data: { title: string; category: string; description: string }, reporter: string): void {
     const list = this._reports();
     const id = list.reduce((max, r) => Math.max(max, r.id), 0) + 1;
-    this.update([...list, { id, ...data, reporter, status: 'Beküldve' }]);
+    this.update([...list, { id, ...data, reporter, status: 'Beküldött' }]);
   }
 
   setStatus(id: number, status: Status): void {

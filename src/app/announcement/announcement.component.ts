@@ -21,7 +21,6 @@ export class AnnouncementComponent {
 
   protected published = signal(false);
   protected error = signal('');
-  protected pendingDelete = signal<number | null>(null);
 
   protected publish(): void {
     this.published.set(false);
@@ -42,18 +41,5 @@ export class AnnouncementComponent {
 
     this.form.reset({ title: '', text: '' });
     this.published.set(true);
-  }
-
-  protected askDelete(id: number): void {
-    this.pendingDelete.set(id);
-  }
-
-  protected cancelDelete(): void {
-    this.pendingDelete.set(null);
-  }
-
-  protected confirmDelete(id: number): void {
-    this.service.remove(id);
-    this.pendingDelete.set(null);
   }
 }

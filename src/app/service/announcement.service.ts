@@ -36,10 +36,10 @@ export class AnnouncementService {
     return this.update([item, ...list]);
   }
 
-  // Csak admin törölhet
-  remove(id: number): boolean {
-    if (!this.auth.isAdmin()) return false;
-    return this.update(this._items().filter(a => a.id !== id));
+  // Ha az admin neve változik, a közleményei az új nevét mutatják
+  renameAuthor(oldName: string, newName: string): void {
+    if (!this._items().some(a => a.author === oldName)) return;
+    this.update(this._items().map(a => (a.author === oldName ? { ...a, author: newName } : a)));
   }
 
   private update(list: Announcement[]): boolean {

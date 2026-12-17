@@ -1,6 +1,6 @@
 <section class="panel">
   <h1>Üdv, {{ auth.user()?.name }}!</h1>
-  <h2>Új hibabejelentés</h2>
+  <h2>Hiba bejelentés: </h2>
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <label for="title">Mi a probléma? (rövid cím)</label>
     <input id="title" type="text" formControlName="title" />

@@ -10,23 +10,105 @@
       </div>
     </div>
 
-    <h3>Adataim</h3>
-    <dl class="data">
-      <div class="row">
-        <dt>Név</dt>
-        <dd>{{ u.name }}</dd>
-      </div>
-      <div class="row">
-        <dt>E-mail cím</dt>
-        <dd>{{ u.email }}</dd>
-      </div>
-      <div class="row">
-        <dt>Szerepkör</dt>
-        <dd>{{ roleLabel() }}</dd>
-      </div>
-    </dl>
+    <!-- ===== Adataim ===== -->
+    <div class="section-head">
+      <h3>Adataim</h3>
+      @if (!auth.isAdmin() && !editing()) {
+        <button type="button" class="link-btn" (click)="startEdit()">Szerkesztés</button>
+      }
+      </div>@if (auth.isAdmin()) {
+        <p class="hint">Az admin fiók adatai fixek, ezért nem módosíthatók.</p>
+      }
 
-    <h3>Tevékenységem</h3>
+    @if (infoMsg()) {
+      <p class="success" role="status">{{ infoMsg() }}</p>
+    }
+
+    @if (!editing()) {
+      <dl class="data">
+        <div class="field">
+          <dt>Név</dt>
+          <dd>{{ u.name }}</dd>
+        </div>
+        <div class="field">
+          <dt>E-mail cím</dt>
+          <dd>{{ u.email }}</dd>
+        </div>
+      </dl>
+
+    } @else {
+      <form [formGroup]="infoForm" (ngSubmit)="saveInfo()" novalidate class="edit-form">
+        <label for="name">Név</label>
+        <input id="name" type="text" formControlName="name" maxlength="60" autocomplete="name" />
+        @if (infoForm.controls.name.touched && infoForm.controls.name.invalid) {
+          <p class="field-error" role="alert">Adj meg egy nevet.</p>
+        }
+
+        <label for="email">E-mail cím</label>
+        <input id="email" type="email" formControlName="email" autocomplete="email" />
+        @if (infoForm.controls.email.touched && infoForm.controls.email.invalid) {
+          <p class="field-error" role="alert">Adj meg egy érvényes e-mail címet.</p>
+        }
+
+        @if (infoError()) {
+          <p class="field-error" role="alert">{{ infoError() }}</p>
+        }
+
+        <div class="buttons">
+          <button type="submit" class="save-btn">Mentés</button>
+          <button type="button" class="cancel-btn" (click)="cancelEdit()">Mégse</button>
+        </div>
+      </form>
+    }
+
+    <!-- ===== Jelszó (csak lakónak) ===== -->
+    @if (!auth.isAdmin()) {
+      <div class="section-head">
+        <h3>Jelszó</h3>
+        @if (!changingPw()) {
+          <button type="button" class="link-btn" (click)="startPw()">Jelszó módosítása</button>
+        }
+      </div>
+
+      @if (pwMsg()) {
+        <p class="success" role="status">{{ pwMsg() }}</p>
+      }
+
+      @if (changingPw()) {
+        <form [formGroup]="pwForm" (ngSubmit)="savePassword()" novalidate class="edit-form">
+          <label for="current">Jelenlegi jelszó</label>
+          <input id="current" type="password" formControlName="current" autocomplete="current-password" />
+          @if (pwForm.controls.current.touched && pwForm.controls.current.invalid) {
+            <p class="field-error" role="alert">Add meg a jelenlegi jelszavad.</p>
+          }
+
+          <label for="next">Új jelszó</label>
+          <input id="next" type="password" formControlName="next" autocomplete="new-password" />
+          @if (pwForm.controls.next.touched && pwForm.controls.next.invalid) {
+            <p class="field-error" role="alert">Az új jelszó legyen legalább 6 karakter.</p>
+          }
+
+          <label for="confirm">Új jelszó még egyszer</label>
+          <input id="confirm" type="password" formControlName="confirm" autocomplete="new-password" />
+          @if (pwForm.controls.confirm.touched && pwForm.controls.confirm.invalid) {
+            <p class="field-error" role="alert">Ismételd meg az új jelszót.</p>
+          }
+
+          @if (pwError()) {
+            <p class="field-error" role="alert">{{ pwError() }}</p>
+          }
+
+          <div class="buttons">
+            <button type="submit" class="save-btn">Jelszó mentése</button>
+            <button type="button" class="cancel-btn" (click)="cancelPw()">Mégse</button>
+          </div>
+        </form>
+      } @else {
+        <p class="hint">A biztonságod érdekében a jelszó módosításához meg kell adnod a jelenlegi jelszavad is.</p>
+      }
+    }
+
+    <h3 class="stats-title">Tevékenységem</h3>
     <div class="stats">
       @for (s of stats(); track s.label) {
         <div class="stat">

@@ -44,7 +44,7 @@ export class AdminmetersComponent {
         map.set(r.email, g);
       }
       g.readings.push(r);
-      if (r.status === 'Beküldve') g.pending++;
+      if (r.status === 'Beküldött') g.pending++;
       else if (r.status === 'Elfogadva') g.accepted++;
       else g.rejected++;
     }
@@ -77,7 +77,7 @@ export class AdminmetersComponent {
 
   // Csak akkor lehet dönteni, ha még nincs elbírálva, és írtál üzenetet
   protected canDecide(r: MeterReading): boolean {
-    return r.status === 'Beküldve' && this.draftFor(r).trim().length > 0;
+    return r.status === 'Beküldött' && this.draftFor(r).trim().length > 0;
   }
 
   protected decide(r: MeterReading, status: MeterStatus): void {

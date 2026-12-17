@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-export type MeterStatus = 'Beküldve' | 'Elfogadva' | 'Elutasítva';
+export type MeterStatus = 'Beküldött' | 'Elfogadva' | 'Elutasítva';
 export type MeterType = 'water' | 'electricity' | 'gas';
 
 export const METER_LABELS: Record<MeterType, string> = {
@@ -36,7 +36,7 @@ export class MeterService {
       ...data,
       id,
       date: new Date().toLocaleString('hu-HU'),
-      status: 'Beküldve',
+      status: 'Beküldött',
     };
     return this.update([reading, ...list]);
   }
@@ -44,12 +44,22 @@ export class MeterService {
   // Csak a még el nem bírált (Beküldve) leolvasás módosítható, és üzenet kötelező
   setStatus(id: number, status: MeterStatus, message: string): boolean {
     const current = this._readings().find(r => r.id === id);
-    if (!current || current.status !== 'Beküldve') return false;
+    if (!current || current.status !== 'Beküldött') return false;
     if (!message.trim()) return false;
 
     return this.update(
       this._readings().map(r =>
         r.id === id ? { ...r, status, adminMessage: message.trim() } : r,
+      ),
+    );
+  }
+
+  // Ha a lakó e-mail címe vagy neve változik, a leolvasásai követik
+  renameUser(oldEmail: string, newEmail: string, newName: string): void {
+    if (!this._readings().some(r => r.email === oldEmail)) return;
+    this.update(
+      this._readings().map(r =>
+        r.email === oldEmail ? { ...r, email: newEmail, name: newName } : r,
       ),
     );
   }
