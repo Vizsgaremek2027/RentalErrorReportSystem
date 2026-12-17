@@ -1,0 +1,39 @@
+<section class="panel">
+  <h1>Profil</h1>
+
+  @if (auth.user(); as u) {
+    <div class="head">
+      <div class="avatar" aria-hidden="true">{{ initial() }}</div>
+      <div>
+        <h2>{{ u.name }}</h2>
+        <span class="role">{{ roleLabel() }}</span>
+      </div>
+    </div>
+
+    <h3>Adataim</h3>
+    <dl class="data">
+      <div class="row">
+        <dt>Név</dt>
+        <dd>{{ u.name }}</dd>
+      </div>
+      <div class="row">
+        <dt>E-mail cím</dt>
+        <dd>{{ u.email }}</dd>
+      </div>
+      <div class="row">
+        <dt>Szerepkör</dt>
+        <dd>{{ roleLabel() }}</dd>
+      </div>
+    </dl>
+
+    <h3>Tevékenységem</h3>
+    <div class="stats">
+      @for (s of stats(); track s.label) {
+        <div class="stat">
+          <span class="stat-value">{{ s.value }}</span>
+          <span class="stat-label">{{ s.label }}</span>
+        </div>
+      }
+    </div>
+  }
+</section>

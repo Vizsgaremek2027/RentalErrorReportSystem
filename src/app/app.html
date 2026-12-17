@@ -29,7 +29,18 @@
       <a routerLink="/announcement" class="nav-link">Közlemények</a>
     }
   </nav>
-  <button type="button" class="logout-btn" (click)="logout()">Kijelentkezés</button>
+
+  <details class="user-menu" #menu>
+    <summary class="menu-btn" aria-label="Menü megnyitása">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+      </svg>
+    </summary>
+    <div class="menu-list">
+      <a routerLink="/profile" class="menu-item" (click)="menu.open = false">Profil megtekintése</a>
+      <button type="button" class="menu-item danger" (click)="menu.open = false; logout()">Kijelentkezés</button>
+    </div>
+  </details>
   } @else {
   <nav class="nav">
     <a routerLink="home" class="nav-link">

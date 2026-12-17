@@ -175,3 +175,86 @@
   flex: 1 0 auto;
 }
 
+/* ===== Felhasználói menü (hamburger) ===== */
+
+.user-menu {
+  position: relative;
+  justify-self: end;
+}
+
+.user-menu > summary {
+  list-style: none;
+}
+
+.user-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  background: #ffffff;
+  color: #124ae4;
+  border: 2px solid #124ae4;
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.menu-btn:hover,
+.user-menu[open] > .menu-btn {
+  background: #124ae4;
+  color: #ffffff;
+}
+
+.menu-btn:focus-visible {
+  outline: 3px solid #040b36;
+  outline-offset: 2px;
+}
+
+.menu-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  padding: 6px;
+  background: #ffffff;
+  border: 2px solid #b0bcff;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(4, 11, 54, 0.3);
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  background: none;
+  color: #040b36;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background: #eef0ff;
+}
+
+.menu-item.danger {
+  color: #8a0019;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-btn { transition: none; }
+}
+
